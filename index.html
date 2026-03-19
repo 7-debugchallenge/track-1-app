@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mood-Based Task Generator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+/* =========================
+   GLOBAL STYLES (DARK THEME)
+========================= */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: #0f1117;
+    color: #e6edf3;
+    display: flex;
+    justify-content: center;
+}
+
+.container {
+    width: 90%;
+    max-width: 900px;
+    padding: 20px;
+}
+
+/* HEADER */
+h1 {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.quote {
+    text-align: center;
+    font-style: italic;
+    color: #9da7b3;
+    margin-bottom: 20px;
+}
+
+/* MOOD BUTTONS */
+.moods {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.mood-btn {
+    background: #1f2430;
+    border: none;
+    color: white;
+    padding: 12px 18px;
+    margin: 5px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.mood-btn:hover {
+    background: #3a3f4b;
+    transform: scale(1.05);
+}
+
+/* TASK LIST */
+.tasks {
+    margin-top: 20px;
+}
+
+.task {
+    background: #1a1f2b;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: 0.3s;
+}
+
+.task:hover {
+    background: #2a2f3b;
+}
+
+/* FAVORITE BUTTON */
+.fav-btn {
+    cursor: pointer;
+    font-size: 18px;
+    transition: 0.3s;
+}
+
+.fav-btn:hover {
+    transform: scale(1.2);
+}
+
+/* FAVORITES SECTION */
+.favorites {
+    margin-top: 30px;
+}
+
+.section-title {
+    margin-bottom: 10px;
+    font-size: 18px;
+    color: #58a6ff;
+}
+
+/* INPUT SECTION */
+.input-section {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+input, button.add-btn {
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+}
+
+input {
+    flex: 1;
+    background: #1f2430;
+    color: white;
+}
+
+.add-btn {
+    background: #238636;
+    color: white;
+    cursor: pointer;
+}
+
+.add-btn:hover {
+    background: #2ea043;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🌙 Mood Task Generator</h1>
+    <div class="quote" id="quote">Select a mood to get started ✨</div>
+
+    <!-- MOODS -->
+    <div class="moods">
+        <button class="mood-btn" onclick="generateTasks('happy')">😊 Happy</button>
+        <button class="mood-btn" onclick="generateTasks('sad')">😢 Sad</button>
+        <button class="mood-btn" onclick="generateTasks('lazy')">😴 Lazy</button>
+        <button class="mood-btn" onclick="generateTasks('motivated')">🔥 Motivated</button>
+    </div>
+
+    <!-- CUSTOM MOOD -->
+    <div class="input-section">
+        <input type="text" id="customMood" placeholder="Enter custom mood...">
+        <button class="add-btn" onclick="generateCustomMood()">Add Mood</button>
+    </div>
+
+    <!-- USER TASK INPUT -->
+    <div class="input-section">
+        <input type="text" id="newTask" placeholder="Add your own task...">
+        <button class="add-btn" onclick="addUserTask()">Add Task</button>
+    </div>
+
+    <!-- TASK DISPLAY -->
+    <div class="tasks" id="taskList"></div>
+
+    <!-- FAVORITES -->
+    <div class="favorites">
+        <div class="section-title">⭐ Favorite Tasks</div>
+        <div id="favoriteList"></div>
+    </div>
+
+</div>
+
+<script>
+/* =========================
+   DATA STRUCTURE
+========================= */
+
+const tasksData = {
+    happy: ["Call a friend", "Dance to music", "Go for a walk", "Share positivity online"],
+    sad: ["Watch a comfort movie", "Write your feelings", "Talk to someone", "Take deep breaths"],
+    lazy: ["Stretch for 5 mins", "Drink water", "Clean one small area", "Read 2 pages"],
+    motivated: ["Work on goals", "Exercise", "Learn something new", "Start a project"]
+};
+
+const quotes = {
+    happy: "Keep spreading the joy ✨",
+    sad: "It's okay to feel this way 💙",
+    lazy: "Small steps matter 🚶",
+    motivated: "You're unstoppable 🔥"
+};
+
+let userTasks = [];
+
+/* =========================
+   TASK GENERATOR
+========================= */
+
+function generateTasks(mood) {
+    let list = tasksData[mood] || [];
+    let shuffled = [...list].sort(() => 0.5 - Math.random());
+    let selected = shuffled.slice(0, 3);
+
+    displayTasks(selected);
+    document.getElementById("quote").innerText = quotes[mood] || "Stay awesome ✨";
+}
+
+/* =========================
+   DISPLAY TASKS
+========================= */
+
+function displayTasks(tasks) {
+    const container = document.getElementById("taskList");
+    container.innerHTML = "";
+
+    tasks.forEach(task => {
+        const div = document.createElement("div");
+        div.className = "task";
+
+        div.innerHTML = `
+            <span>${task}</span>
+            <span class="fav-btn" onclick="addToFavorites('${task}')">⭐</span>
+        `;
+
+        container.appendChild(div);
+    });
+}
+
+/* =========================
+   FAVORITES (localStorage)
+========================= */
+
+function addToFavorites(task) {
+    let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+
+    if (!favorites.includes(task)) {
+        favorites.push(task);
+        localStorage.setItem("favorites", JSON.stringify(favorites));
+        loadFavorites();
+    }
+}
+
+function loadFavorites() {
+    let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+    const container = document.getElementById("favoriteList");
+    container.innerHTML = "";
+
+    favorites.forEach(task => {
+        const div = document.createElement("div");
+        div.className = "task";
+        div.innerText = task;
+        container.appendChild(div);
+    });
+}
+
+/* =========================
+   CUSTOM MOOD
+========================= */
+
+function generateCustomMood() {
+    let mood = document.getElementById("customMood").value.toLowerCase();
+
+    if (!tasksData[mood]) {
+        tasksData[mood] = ["Take a break", "Reflect", "Write thoughts", "Relax"];
+        quotes[mood] = "Custom mood, custom power 💫";
+    }
+
+    generateTasks(mood);
+}
+
+/* =========================
+   USER TASK ADD
+========================= */
+
+function addUserTask() {
+    let task = document.getElementById("newTask").value;
+
+    if (task.trim() === "") return;
+
+    userTasks.push(task);
+
+    // Add to all moods
+    Object.keys(tasksData).forEach(mood => {
+        tasksData[mood].push(task);
+    });
+
+    document.getElementById("newTask").value = "";
+}
+
+/* =========================
+   INIT
+========================= */
+
+loadFavorites();
+
+</script>
+
+</body>
+</html>
